@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ТурТрейд</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0b0d14;--card:#131620;--card2:#181c2a;--border:#1f2438;
+  --text:#e2e8f0;--muted:#4a5568;--muted2:#64748b;
+  --blue:#4f8ef7;--green:#34d399;--red:#f87171;
+  --gold:#fbbf24;--purple:#a78bfa;--teal:#2dd4bf;--orange:#fb923c;
+  --nav-h:64px;--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+
+/* ── HEADER ── */
+.header{
+  background:rgba(11,13,20,.96);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:12px 16px 10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.header .logo{font-size:17px;font-weight:700;color:#fff;}
+.header .logo span{color:var(--blue);}
+.header-right{display:flex;align-items:center;gap:10px;}
+.rate-pill{
+  display:flex;align-items:center;gap:5px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:5px 10px;font-size:12px;color:var(--muted2);
+}
+.rate-pill select{background:transparent;border:none;color:#f1f5f9;font-size:12px;outline:none;max-width:60px;}
+.rate-pill input{background:transparent;border:none;color:var(--gold);font-size:13px;font-weight:700;outline:none;width:48px;text-align:center;}
+
+/* ── TABS CONTENT ── */
+.pages{flex:1;overflow:hidden;position:relative;}
+.page{
+  position:absolute;inset:0;overflow-y:auto;
+  padding:14px 14px calc(var(--nav-h) + var(--safe-bottom) + 14px);
+  display:none;
+  -webkit-overflow-scrolling:touch;
+}
+.page.active{display:block;}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  height:calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom:var(--safe-bottom);
+  background:rgba(11,13,20,.97);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-around;
+  z-index:100;
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;padding-top:10px;
+  font-size:10px;color:var(--muted2);cursor:pointer;
+  transition:color .2s;border:none;background:transparent;
+  min-height:var(--nav-h);
+}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.nav-btn.active{color:var(--blue);}
+.nav-btn-add{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;padding-top:8px;cursor:pointer;border:none;background:transparent;
+}
+.nav-btn-add .plus-circle{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),#3b6fd4);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(79,142,247,.4);
+  font-size:26px;color:#fff;line-height:1;
+  margin-top:-16px;
+}
+.nav-btn-add span{font-size:10px;color:var(--muted2);margin-top:4px;}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.kpi-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:14px;
+}
+.kpi-card .kl{font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.kpi-card .kv{font-size:20px;font-weight:700;color:#fff;letter-spacing:-.02em;line-height:1.1;}
+.kpi-card .ks{font-size:11px;color:var(--muted2);margin-top:4px;}
+.kpi-card.ab{border-color:rgba(79,142,247,.25);}
+.kpi-card.ag{border-color:rgba(52,211,153,.25);}
+.kpi-card.ao{border-color:rgba(251,191,36,.25);}
+.kpi-card.at{border-color:rgba(45,212,191,.25);}
+
+/* ── GOAL CARD ── */
+.goal-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;}
+.goal-card .gt{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.goal-card .gl{font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;}
+.goal-input{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--gold);font-size:14px;font-weight:700;padding:6px 10px;width:110px;outline:none;text-align:center;}
+.goal-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin:8px 0 6px;}
+.goal-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .8s ease;}
+.goal-info{display:flex;justify-content:space-between;font-size:11px;color:var(--muted2);}
+
+/* ── DEAL CARDS ── */
+.section-title{font-size:11px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.deal-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:14px;margin-bottom:10px;position:relative;
+}
+.deal-card .dc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.deal-card .dc-name{font-size:14px;font-weight:600;color:#f1f5f9;flex:1;margin-right:8px;}
+.deal-card .dc-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;flex-shrink:0;}
+.badge-good{background:#052e16;color:var(--green);}
+.badge-warn{background:#411d05;color:var(--gold);}
+.badge-bad{background:#3d0808;color:var(--red);}
+.deal-card .dc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.dc-stat{text-align:center;padding:7px 4px;background:var(--card2);border-radius:8px;}
+.dc-stat .sv{font-size:13px;font-weight:700;}
+.dc-stat .sl{font-size:9px;color:var(--muted2);margin-top:2px;}
+.deal-card .dc-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.dc-date{font-size:11px;color:var(--muted2);}
+.dc-del{background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px;border-radius:6px;}
+.dc-del:active{background:rgba(248,113,113,.1);color:var(--red);}
+
+.empty-state{text-align:center;padding:52px 20px;color:var(--muted);}
+.empty-state .ei{font-size:48px;margin-bottom:12px;}
+.empty-state .et{font-size:14px;}
+
+/* ── MODAL (ADD FORM) ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  z-index:200;display:none;align-items:flex-end;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:#151928;border-top:1px solid var(--border);
+  border-radius:22px 22px 0 0;
+  width:100%;padding:0 0 calc(20px + var(--safe-bottom));
+  max-height:92vh;overflow-y:auto;
+  animation:slideUp .28s cubic-bezier(.22,.1,.18,1);
+}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0;}
+.modal-title{font-size:16px;font-weight:700;color:#fff;padding:14px 20px 4px;}
+.modal-body{padding:12px 20px 0;}
+
+.form-field{margin-bottom:14px;}
+.form-field label{display:block;font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.form-field input,.form-field select{
+  width:100%;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;color:#f1f5f9;font-size:15px;padding:13px 14px;
+  outline:none;transition:border-color .2s;
+  -webkit-appearance:none;appearance:none;
+}
+.form-field input:focus,.form-field select:focus{border-color:var(--blue);}
+.form-field input::placeholder{color:#374151;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* LIVE PREVIEW */
+.live-preview{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:12px;margin-bottom:14px;
+  display:none;
+}
+.lp-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);}
+.lp-row:last-child{border-bottom:none;}
+.lp-label{font-size:12px;color:var(--muted2);}
+.lp-val{font-size:13px;font-weight:700;}
+.lp-bep{font-size:11px;color:var(--muted2);margin-top:8px;line-height:1.5;}
+
+.btn-add-submit{
+  width:100%;background:linear-gradient(135deg,var(--blue),#3b6fd4);
+  color:#fff;border:none;border-radius:12px;
+  font-size:16px;font-weight:700;padding:16px;
+  cursor:pointer;margin-top:4px;
+  transition:opacity .2s,transform .1s;
+}
+.btn-add-submit:active{opacity:.85;transform:scale(.98);}
+
+/* ── ANALYTICS ── */
+.analytics-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.a-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.a-card .al{font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.a-card .av{font-size:18px;font-weight:700;color:#fff;}
+.a-card .as{font-size:11px;color:var(--muted2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;}
+.chart-card h3{font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:100px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;}
+.bar-item{width:100%;border-radius:3px 3px 0 0;min-height:3px;transition:height .6s ease;}
+.bar-lbl{font-size:8px;color:var(--muted2);text-align:center;}
+.bar-val{font-size:8px;color:#fff;font-weight:600;}
+.no-data{text-align:center;color:var(--muted2);font-size:12px;padding:28px 0;}
+
+.prog-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.prog-lbl{font-size:11px;color:#94a3b8;width:60px;flex-shrink:0;}
+.prog-track{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width .6s ease;}
+.prog-val{font-size:11px;font-weight:600;width:50px;text-align:right;flex-shrink:0;}
+
+.top-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.top-item:last-child{border-bottom:none;}
+.top-rank{font-size:11px;color:var(--muted2);width:14px;flex-shrink:0;}
+.top-name{flex:1;min-width:0;font-size:12px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.top-val{font-size:12px;font-weight:600;flex-shrink:0;}
+
+/* ── SETTINGS / SAVE ── */
+.settings-section{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:14px;overflow:hidden;}
+.settings-section .ss-title{padding:14px 16px;font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);}
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:none;}
+.setting-row .sr-info{}
+.setting-row .sr-label{font-size:14px;color:#f1f5f9;font-weight:500;}
+.setting-row .sr-sub{font-size:11px;color:var(--muted2);margin-top:2px;}
+.setting-btn{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:10px;color:#f1f5f9;font-size:13px;font-weight:600;
+  padding:9px 16px;cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:background .2s;
+}
+.setting-btn:active{background:#1f2a3a;}
+.setting-btn.danger{border-color:rgba(248,113,113,.4);color:var(--red);}
+.setting-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+/* ── RISKS ── */
+.risk-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;}
+.risk-card h3{font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
+.wi-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);}
+.wi-row:last-child{border-bottom:none;}
+.wi-scenario{font-size:12px;color:#94a3b8;flex:1;}
+.wi-val{font-size:13px;font-weight:700;}
+.wi-delta{font-size:11px;margin-left:4px;}
+.adv-item{padding:12px;margin-bottom:8px;background:var(--card2);border-radius:10px;border-left:3px solid;font-size:13px;color:#e2e8f0;line-height:1.5;}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 12px);left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:#1e293b;border:1px solid #334155;color:var(--text);
+  padding:10px 18px;border-radius:20px;font-size:13px;
+  opacity:0;transition:opacity .3s,transform .3s;z-index:999;
+  pointer-events:none;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── SAVE INDICATOR ── */
+.save-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--green);
+  display:inline-block;margin-left:6px;opacity:0;transition:opacity .4s;
+}
+.save-dot.show{opacity:1;}
+
+/* ── SNAPSHOT BUTTON ── */
+.snap-btn{
+  width:100%;background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;border:none;border-radius:14px;
+  font-size:15px;font-weight:700;padding:15px;
+  cursor:pointer;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:opacity .2s,transform .1s;
+  box-shadow:0 4px 18px rgba(34,197,94,.3);
+}
+.snap-btn:active{opacity:.85;transform:scale(.98);}
+.snap-btn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+
+/* ── SNAPSHOT CARDS ── */
+.snap-card{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:12px 14px;margin-bottom:8px;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.snap-card .sc-time{font-size:10px;color:var(--muted2);flex-shrink:0;width:68px;line-height:1.4;margin-top:2px;}
+.snap-card .sc-body{flex:1;min-width:0;}
+.snap-card .sc-profit{font-size:15px;font-weight:700;}
+.snap-card .sc-meta{font-size:10px;color:var(--muted2);margin-top:2px;line-height:1.4;}
+.snap-card .sc-del{background:transparent;border:none;color:var(--muted);cursor:pointer;padding:2px 6px;font-size:18px;flex-shrink:0;}
+.snap-card .sc-del:active{color:var(--red);}
+.snap-hist-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.snap-hist-hdr .sh-title{font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;}
+.snap-hist-hdr .sh-clear{font-size:11px;color:var(--red);background:transparent;border:none;cursor:pointer;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">Тур<span>Трейд</span></div>
+  <div class="header-right">
+    <div class="rate-pill">
+      <select id="curSym">
+        <option value="USD">USD</option><option value="EUR">EUR</option>
+        <option value="CNY">CNY</option><option value="TRY">TRY</option>
+        <option value="AED">AED</option><option value="GEL">GEL</option>
+        <option value="AMD">AMD</option><option value="KZT">KZT</option>
+        <option value="ILS">ILS</option>
+      </select>
+      <span>=</span>
+      <input type="number" id="exRate" value="90" min="0.01" step="0.01">
+      <span style="font-size:11px;color:var(--muted);">₽</span>
+    </div>
+    <span class="save-dot" id="saveDot"></span>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div class="pages">
+
+  <!-- PAGE 1: ГЛАВНАЯ -->
+  <div class="page active" id="p1">
+    <div class="kpi-grid">
+      <div class="kpi-card ab"><div class="kl">Вложено</div><div class="kv" id="s1">0 ₽</div><div class="ks" id="sDeals">0 сделок</div></div>
+      <div class="kpi-card ag"><div class="kl">Прибыль</div><div class="kv" id="s3">0 ₽</div><div class="ks" id="s3d"></div></div>
+      <div class="kpi-card ao"><div class="kl">Выручка</div><div class="kv" id="s2">0 ₽</div></div>
+      <div class="kpi-card at"><div class="kl">Маржа / ROI</div><div class="kv" id="s4">0%</div><div class="ks" id="s4b"></div></div>
+    </div>
+
+    <div class="goal-card">
+      <div class="gt">
+        <div class="gl">Цель месяца</div>
+        <input type="number" class="goal-input" id="goalInput" placeholder="50 000 ₽" oninput="saveGoal()">
+      </div>
+      <div class="goal-bar"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
+      <div class="goal-info"><span id="goalLbl">Введите цель</span><span id="goalPct"></span></div>
+      <div style="font-size:11px;color:var(--muted2);margin-top:4px;" id="goalSub"></div>
+    </div>
+
+    <button class="snap-btn" onclick="saveSnapshot()">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Сохранить результаты
+    </button>
+
+    <div class="section-title">
+      <span>Сделки</span>
+      <span id="dealCount" style="color:var(--muted);">0</span>
+    </div>
+    <div id="dealList">
+      <div class="empty-state"><div class="ei">📦</div><div class="et">Нет сделок<br>Нажмите + чтобы добавить</div></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: АНАЛИТИКА -->
+  <div class="page" id="p2">
+    <div class="analytics-kpi">
+      <div class="a-card at"><div class="al">ROI</div><div class="av" id="aROI">0%</div><div class="as">Возврат на вложения</div></div>
+      <div class="a-card ag"><div class="al">Лучшая сделка</div><div class="av" id="aBest">0 ₽</div><div class="as" id="aBestN">—</div></div>
+      <div class="a-card" style="border-color:rgba(248,113,113,.25)"><div class="al">Худшая сделка</div><div class="av" id="aWorst" style="color:var(--red)">0 ₽</div><div class="as" id="aWorstN">—</div></div>
+      <div class="a-card ao"><div class="al">Прибыль / день</div><div class="av" id="aDay">0 ₽</div><div class="as" id="aDayDays"></div></div>
+      <div class="a-card"><div class="al">Ср. прибыль / сделка</div><div class="av" id="aAvg">0 ₽</div></div>
+      <div class="a-card"><div class="al">Оборот капитала</div><div class="av" id="aTurn">0x</div><div class="as">Выручка / Себест.</div></div>
+    </div>
+
+    <div class="chart-card">
+      <h3>Прибыль по месяцам</h3>
+      <div id="chartM"><div class="no-data">Нет данных</div></div>
+    </div>
+    <div class="chart-card">
+      <h3>Топ-5 товаров</h3>
+      <div id="topList"><div class="no-data">Нет данных</div></div>
+    </div>
+    <div class="chart-card">
+      <h3>Закупки по валютам</h3>
+      <div id="curBreak"><div class="no-data">Нет данных</div></div>
+    </div>
+    <div class="chart-card">
+      <h3>Распределение маржи</h3>
+      <div id="margDist"><div class="no-data">Нет данных</div></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: РИСКИ -->
+  <div class="page" id="p3">
+    <div class="risk-card">
+      <h3>Влияние изменения курса</h3>
+      <div id="wiList"><div class="no-data">Нет сделок в валюте</div></div>
+    </div>
+    <div class="risk-card">
+      <h3>Рекомендации</h3>
+      <div id="advList"><div class="no-data">Добавьте сделки</div></div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: ДАННЫЕ -->
+  <div class="page" id="p4">
+    <div class="settings-section">
+      <div class="ss-title">💾 Сохранение данных</div>
+      <div class="setting-row">
+        <div class="sr-info">
+          <div class="sr-label">Экспорт резервной копии</div>
+          <div class="sr-sub">Скачать все сделки как файл .json</div>
+        </div>
+        <button class="setting-btn primary" onclick="exportJSON()">Скачать</button>
+      </div>
+      <div class="setting-row">
+        <div class="sr-info">
+          <div class="sr-label">Импорт данных</div>
+          <div class="sr-sub">Восстановить из файла .json</div>
+        </div>
+        <button class="setting-btn" onclick="document.getElementById('importFile').click()">Загрузить</button>
+      </div>
+      <div class="setting-row">
+        <div class="sr-info">
+          <div class="sr-label">Экспорт в CSV</div>
+          <div class="sr-sub">Открыть в Excel или Google Таблицах</div>
+        </div>
+        <button class="setting-btn" onclick="exportCSV()">CSV</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="ss-title">📊 Статистика</div>
+      <div class="setting-row">
+        <div class="sr-info"><div class="sr-label">Всего сделок</div></div>
+        <span id="stDeals" style="color:var(--blue);font-weight:700;">0</span>
+      </div>
+      <div class="setting-row">
+        <div class="sr-info"><div class="sr-label">Общая прибыль</div></div>
+        <span id="stProfit" style="color:var(--green);font-weight:700;">0 ₽</span>
+      </div>
+      <div class="setting-row">
+        <div class="sr-info"><div class="sr-label">Дней работы</div></div>
+        <span id="stDays" style="color:var(--gold);font-weight:700;">0</span>
+      </div>
+      <div class="setting-row">
+        <div class="sr-info"><div class="sr-label">Последнее сохранение</div></div>
+        <span id="stSaved" style="color:var(--muted2);font-size:12px;">—</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="ss-title">⚙️ Настройки</div>
+      <div class="setting-row">
+        <div class="sr-info">
+          <div class="sr-label">Очистить все данные</div>
+          <div class="sr-sub">Удалить все сделки безвозвратно</div>
+        </div>
+        <button class="setting-btn danger" onclick="clearAll()">Удалить</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div class="snap-hist-hdr">
+        <span class="sh-title">📸 История снимков</span>
+        <button class="sh-clear" onclick="clearSnaps()">Очистить</button>
+      </div>
+      <div id="snapList"><div class="no-data" style="padding:16px;text-align:center;color:var(--muted2);font-size:12px;">Нет снимков.<br>Нажмите «Сохранить результаты» на главной.</div></div>
+    </div>
+
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nb1" onclick="goPage(1)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Главная
+  </button>
+  <button class="nav-btn-add" onclick="openModal()">
+    <div class="plus-circle">+</div>
+    <span>Добавить</span>
+  </button>
+  <button class="nav-btn" id="nb2" onclick="goPage(2)">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Аналитика
+  </button>
+  <button class="nav-btn" id="nb3" onclick="goPage(3)">
+    <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Риски
+  </button>
+  <button class="nav-btn" id="nb4" onclick="goPage(4)">
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Данные
+  </button>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Новая позиция</div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label>Товар / Описание</label>
+        <input type="text" id="fN" placeholder="Например: iPhone 16 Pro" autocomplete="off">
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Себестоимость</label>
+          <input type="number" id="fC" placeholder="0.00" inputmode="decimal" oninput="liveCalc()">
+        </div>
+        <div class="form-field">
+          <label>Валюта закупки</label>
+          <select id="fCC" onchange="liveCalc()">
+            <option value="RUB">₽ RUB</option><option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option><option value="CNY">¥ CNY</option>
+            <option value="TRY">₺ TRY</option><option value="AED">AED</option>
+            <option value="GEL">₾ GEL</option><option value="AMD">AMD</option>
+            <option value="KZT">₸ KZT</option><option value="ILS">₪ ILS</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Цена продажи ₽</label>
+          <input type="number" id="fP" placeholder="0.00" inputmode="decimal" oninput="liveCalc()">
+        </div>
+        <div class="form-field">
+          <label>Количество</label>
+          <input type="number" id="fQ" value="1" min="1" inputmode="numeric" oninput="liveCalc()">
+        </div>
+      </div>
+
+      <div class="live-preview" id="liveBox">
+        <div class="lp-row"><span class="lp-label">Себестоимость ₽</span><span class="lp-val" id="lpCost" style="color:var(--blue)">—</span></div>
+        <div class="lp-row"><span class="lp-label">Прибыль / шт</span><span class="lp-val" id="lpProfit">—</span></div>
+        <div class="lp-row"><span class="lp-label">Прибыль итого</span><span class="lp-val" id="lpTotal">—</span></div>
+        <div class="lp-row"><span class="lp-label">Наценка %</span><span class="lp-val" id="lpMarkup" style="color:var(--blue)">—</span></div>
+        <div class="lp-row"><span class="lp-label">Маржа %</span><span class="lp-val" id="lpMargin" style="color:var(--gold)">—</span></div>
+        <div class="lp-bep" id="lpBep"></div>
+      </div>
+
+      <button class="btn-add-submit" onclick="addRec()">Добавить позицию</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SK='ttrade_v4',RK='ttrade_rate',CK='ttrade_cur',GK='ttrade_goal',SAVED_KEY='ttrade_saved',SNAP_KEY='ttrade_snaps';
+const MR=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+const CL=['#4f8ef7','#34d399','#fbbf24','#a78bfa','#f87171','#2dd4bf','#fb923c','#f472b6'];
+
+let records=[], snapshots=[], rate=90, currentPage=1;
+
+// ── NAVIGATION ──
+function goPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  const nb=document.getElementById('nb'+n);
+  if(nb) nb.classList.add('active');
+  currentPage=n;
+  if(n===2) renderAnalytics();
+  if(n===3) renderRisks();
+  if(n===4) renderSettings();
+}
+
+// ── MODAL ──
+function openModal(){
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('fN').focus(),300);
+}
+function closeModal(e){
+  if(e.target===document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('open');
+}
+function closeModalForce(){document.getElementById('modalOverlay').classList.remove('open');}
+
+// ── PERSIST ──
+function load(){
+  try{records=JSON.parse(localStorage.getItem(SK))||[];}catch{records=[];}
+  try{snapshots=JSON.parse(localStorage.getItem(SNAP_KEY))||[];}catch{snapshots=[];}
+  rate=parseFloat(localStorage.getItem(RK))||90;
+  document.getElementById('exRate').value=rate;
+  const cur=localStorage.getItem(CK); if(cur) document.getElementById('curSym').value=cur;
+  const goal=localStorage.getItem(GK); if(goal) document.getElementById('goalInput').value=goal;
+  render();
+}
+
+function save(){
+  localStorage.setItem(SK,JSON.stringify(records));
+  localStorage.setItem(RK,rate);
+  localStorage.setItem(CK,document.getElementById('curSym').value);
+  const now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  localStorage.setItem(SAVED_KEY,now);
+  flashSaveDot();
+}
+
+function flashSaveDot(){
+  const d=document.getElementById('saveDot');
+  d.classList.add('show');
+  setTimeout(()=>d.classList.remove('show'),1500);
+}
+
+function saveGoal(){
+  localStorage.setItem(GK,document.getElementById('goalInput').value);
+  updateGoal();
+}
+
+document.getElementById('exRate').addEventListener('input',function(){rate=parseFloat(this.value)||1;save();liveCalc();});
+document.getElementById('curSym').addEventListener('change',function(){save();liveCalc();});
+
+// ── LIVE CALC ──
+function liveCalc(){
+  const cost=parseFloat(document.getElementById('fC').value);
+  const price=parseFloat(document.getElementById('fP').value);
+  const qty=parseInt(document.getElementById('fQ').value)||1;
+  const cc=document.getElementById('fCC').value;
+  const box=document.getElementById('liveBox');
+  if(!cost||!price){box.style.display='none';return;}
+  box.style.display='block';
+  const costRub=cc==='RUB'?cost:cost*rate;
+  const pu=price-costRub;
+  const pt=pu*qty;
+  const markup=costRub>0?pu/costRub*100:0;
+  const margin=price>0?pu/price*100:0;
+  const color=pu>=0?'var(--green)':'var(--red)';
+  document.getElementById('lpCost').textContent=fR(costRub);
+  document.getElementById('lpProfit').style.color=color;
+  document.getElementById('lpProfit').textContent=fR(pu);
+  document.getElementById('lpTotal').style.color=color;
+  document.getElementById('lpTotal').textContent=fR(pt);
+  document.getElementById('lpMarkup').textContent=markup.toFixed(1)+'%';
+  document.getElementById('lpMargin').textContent=margin.toFixed(1)+'%';
+  document.getElementById('lpBep').textContent='BEP +15%: '+fR(costRub*1.15)+' · +20%: '+fR(costRub*1.20)+' · +30%: '+fR(costRub*1.30);
+}
+
+// ── ADD ──
+function addRec(){
+  const name=document.getElementById('fN').value.trim();
+  const cost=parseFloat(document.getElementById('fC').value);
+  const costCur=document.getElementById('fCC').value;
+  const price=parseFloat(document.getElementById('fP').value);
+  const qty=parseInt(document.getElementById('fQ').value)||1;
+  if(!name){toast('Введите название');return;}
+  if(!cost||cost<=0){toast('Введите себестоимость');return;}
+  if(!price||price<=0){toast('Введите цену продажи');return;}
+  const costRub=costCur==='RUB'?cost:cost*rate;
+  records.unshift({id:Date.now(),ts:Date.now(),date:today(),name,costOrig:cost,costCur,costRub,price,qty});
+  save(); render();
+  document.getElementById('fN').value='';
+  document.getElementById('fC').value='';
+  document.getElementById('fP').value='';
+  document.getElementById('fQ').value='1';
+  document.getElementById('liveBox').style.display='none';
+  closeModalForce();
+  toast('✓ Позиция добавлена');
+}
+
+function deleteRec(id){
+  if(!confirm('Удалить эту позицию?'))return;
+  records=records.filter(r=>r.id!==id);
+  save(); render();
+  toast('Удалено');
+}
+
+// ── RENDER ──
+function render(){
+  if(currentPage===2) renderAnalytics();
+  if(currentPage===3) renderRisks();
+  if(currentPage===4) renderSettings();
+
+  const dl=document.getElementById('dealList');
+  if(!records.length){
+    dl.innerHTML='<div class="empty-state"><div class="ei">📦</div><div class="et">Нет сделок<br>Нажмите + чтобы добавить</div></div>';
+    updateKPI(0,0,0,0,0); updateGoal();
+    set('dealCount','0'); return;
+  }
+
+  let tC=0,tR=0,tP=0,tMu=0,n=0;
+  const cards=records.map((r,i)=>{
+    const pu=r.price-r.costRub;
+    const pt=pu*r.qty;
+    const mu=r.costRub>0?pu/r.costRub*100:0;
+    const mg=r.price>0?pu/r.price*100:0;
+    const roi=r.costRub>0?pt/(r.costRub*r.qty)*100:0;
+    tC+=r.costRub*r.qty; tR+=r.price*r.qty; tP+=pt; tMu+=mu; n++;
+    const pc=pt>=0?'var(--green)':'var(--red)';
+    const badge=mg>=30?'<span class="dc-badge badge-good">Отлично</span>':mg>=15?'<span class="dc-badge badge-warn">Норма</span>':'<span class="dc-badge badge-bad">Низко</span>';
+    const costStr=r.costCur!=='RUB'?fN(r.costOrig)+' '+r.costCur:fR(r.costRub);
+    return `<div class="deal-card">
+      <div class="dc-top">
+        <div class="dc-name">${esc(r.name)}</div>
+        ${badge}
+      </div>
+      <div class="dc-stats">
+        <div class="dc-stat"><div class="sv" style="color:var(--muted2)">${costStr}</div><div class="sl">Себест.</div></div>
+        <div class="dc-stat"><div class="sv" style="color:var(--muted2)">${fR(r.price)}</div><div class="sl">Цена</div></div>
+        <div class="dc-stat"><div class="sv" style="color:${pc}">${fR(pt)}</div><div class="sl">Прибыль</div></div>
+        <div class="dc-stat"><div class="sv" style="color:var(--blue)">${mu.toFixed(1)}%</div><div class="sl">Наценка</div></div>
+        <div class="dc-stat"><div class="sv" style="color:var(--gold)">${mg.toFixed(1)}%</div><div class="sl">Маржа</div></div>
+        <div class="dc-stat"><div class="sv" style="color:var(--teal)">${roi.toFixed(1)}%</div><div class="sl">ROI</div></div>
+      </div>
+      <div class="dc-bottom">
+        <span class="dc-date">${r.date} · ${r.qty} шт</span>
+        <button class="dc-del" onclick="deleteRec(${r.id})">×</button>
+      </div>
+    </div>`;
+  });
+  dl.innerHTML=cards.join('');
+  set('dealCount',n+'');
+  updateKPI(tC,tR,tP,tMu/Math.max(n,1),n);
+  updateGoal();
+}
+
+function updateKPI(cost,rev,profit,avgMu,n){
+  const mg=rev>0?profit/rev*100:0;
+  const roi=cost>0?profit/cost*100:0;
+  set('s1',fR(cost)); set('s2',fR(rev)); set('s3',fR(profit));
+  set('s4',mg.toFixed(1)+'% / '+roi.toFixed(1)+'%');
+  set('s4b','Наценка: '+avgMu.toFixed(1)+'%');
+  set('sDeals',n+' сделк'+(n===1?'а':n<5?'и':''));
+  document.getElementById('s3').style.color=profit>=0?'var(--green)':'var(--red)';
+  if(n>0){
+    const days=Math.max(1,Math.ceil((Date.now()-Math.min(...records.map(r=>r.ts||Date.now())))/864e5)+1);
+    set('s3d','~'+fR(profit/days)+'/день');
+    document.getElementById('s3d').style.color=profit>=0?'var(--green)':'var(--red)';
+  }
+}
+
+function updateGoal(){
+  const goal=parseFloat(document.getElementById('goalInput').value)||0;
+  const now=new Date(); const ym=now.getFullYear()+'-'+(now.getMonth()+1);
+  const mp=records.filter(r=>{const d=new Date(r.ts||Date.now());return d.getFullYear()+'-'+(d.getMonth()+1)===ym;}).reduce((s,r)=>(r.price-r.costRub)*r.qty+s,0);
+  set('goalLbl',MR[now.getMonth()]+': '+fR(mp));
+  const pct=goal>0?Math.min(mp/goal*100,100):0;
+  set('goalPct',goal>0?pct.toFixed(0)+'%':'');
+  document.getElementById('goalFill').style.width=pct+'%';
+  if(!goal){set('goalSub','Введите цель →');return;}
+  const left=goal-mp;
+  const dl=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
+  set('goalSub',left<=0?'🎉 Цель выполнена!':'Осталось '+fR(left)+' за '+dl+' дн.');
+}
+
+// ── ANALYTICS ──
+function renderAnalytics(){
+  if(!records.length)return;
+  let tC=0,tR=0,tP=0,bestP=-Infinity,worstP=Infinity,bestN='',worstN='',loss=0,good=0;
+  const byM={},byN={},byCu={},byCuP={};
+  const sorted=[...records].sort((a,b)=>(a.ts||0)-(b.ts||0));
+  sorted.forEach(r=>{
+    const pu=r.price-r.costRub; const pt=pu*r.qty;
+    const mg=r.price>0?pu/r.price*100:0;
+    tC+=r.costRub*r.qty; tR+=r.price*r.qty; tP+=pt;
+    if(pt>bestP){bestP=pt;bestN=r.name;} if(pt<worstP){worstP=pt;worstN=r.name;}
+    if(pt<0)loss++; if(mg>=30)good++;
+    const d=new Date(r.ts||Date.now());
+    const mk=d.getFullYear()+'-'+(d.getMonth()+1);
+    byM[mk]=(byM[mk]||0)+pt; byN[r.name]=(byN[r.name]||0)+pt;
+    if(r.costCur!=='RUB')byCu[r.costCur]=(byCu[r.costCur]||0)+r.costOrig*r.qty;
+    else byCu['RUB']=(byCu['RUB']||0)+r.costRub*r.qty;
+    byCuP[r.costCur]=(byCuP[r.costCur]||0)+pt;
+  });
+  const n=records.length;
+  const roi=tC>0?tP/tC*100:0;
+  const turn=tC>0?tR/tC:0;
+  const ft=Math.min(...records.map(r=>r.ts||Date.now()));
+  const days=Math.max(1,Math.ceil((Date.now()-ft)/864e5)+1);
+  set('aROI',roi.toFixed(1)+'%'); set('aBest',fR(bestP)); set('aBestN',bestN||'—');
+  set('aWorst',fR(worstP)); set('aWorstN',worstN||'—'); set('aTurn',turn.toFixed(2)+'x');
+  set('aAvg',fR(tP/n)); set('aDay',fR(tP/days)); set('aDayDays',days+' дн.');
+  renderBarChart('chartM',Object.keys(byM).sort().map(k=>{const[y,m]=k.split('-');return{label:MR[+m-1],val:byM[k]};}));
+  renderTopItems('topList',Object.entries(byN).sort((a,b)=>b[1]-a[1]).slice(0,5));
+  renderProg('curBreak',Object.entries(byCu).sort((a,b)=>b[1]-a[1]));
+  renderMargDist('margDist',records);
+}
+
+function renderBarChart(id,data){
+  const el=document.getElementById(id);
+  if(!data.length){el.innerHTML='<div class="no-data">Нет данных</div>';return;}
+  const max=Math.max(...data.map(d=>Math.abs(d.val)),1);
+  el.innerHTML='<div class="bar-chart">'+data.map(d=>{
+    const pct=Math.abs(d.val)/max*100;
+    const c=d.val>=0?'var(--green)':'var(--red)';
+    return`<div class="bar-col"><div class="bar-val" style="color:${c}">${sm(d.val)}</div><div class="bar-item" style="height:${pct}%;background:${c}"></div><div class="bar-lbl">${d.label}</div></div>`;
+  }).join('')+'</div>';
+}
+
+function renderTopItems(id,entries){
+  const el=document.getElementById(id);
+  if(!entries.length){el.innerHTML='<div class="no-data">Нет данных</div>';return;}
+  const max=Math.max(...entries.map(e=>Math.abs(e[1])),1);
+  el.innerHTML=entries.map(([n,v],i)=>{
+    const c=CL[i%CL.length];const pct=Math.abs(v)/max*100;
+    return`<div class="top-item"><span class="top-rank">${i+1}</span><div style="flex:1;min-width:0"><div class="top-name">${esc(n)}</div><div style="height:3px;background:var(--border);border-radius:2px;margin-top:3px"><div style="height:3px;border-radius:2px;width:${pct}%;background:${c}"></div></div></div><span class="top-val" style="color:${c}">${fR(v)}</span></div>`;
+  }).join('');
+}
+
+function renderProg(id,entries){
+  const el=document.getElementById(id);
+  if(!entries.length){el.innerHTML='<div class="no-data">Нет данных</div>';return;}
+  const total=entries.reduce((s,[,v])=>s+Math.abs(v),0)||1;
+  el.innerHTML=entries.map(([lbl,val],i)=>{
+    const c=CL[i%CL.length];const pct=Math.abs(val)/total*100;
+    return`<div class="prog-row"><span class="prog-lbl" style="color:${c}">${lbl}</span><div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${c}"></div></div><span class="prog-val" style="color:${c}">${fR(val)}</span></div>`;
+  }).join('');
+}
+
+function renderMargDist(id,recs){
+  const el=document.getElementById(id);
+  const brackets=[{l:'< 0%',c:'var(--red)',mn:-Infinity,mx:0},{l:'0–15%',c:'var(--orange)',mn:0,mx:15},{l:'15–30%',c:'var(--gold)',mn:15,mx:30},{l:'30–50%',c:'var(--teal)',mn:30,mx:50},{l:'> 50%',c:'var(--green)',mn:50,mx:Infinity}];
+  const n=recs.length||1;
+  el.innerHTML=brackets.map(b=>{
+    const cnt=recs.filter(r=>{const m=r.price>0?(r.price-r.costRub)/r.price*100:0;return m>=b.mn&&m<b.mx;}).length;
+    return`<div class="prog-row"><span class="prog-lbl" style="color:${b.c}">${b.l}</span><div class="prog-track"><div class="prog-fill" style="width:${cnt/n*100}%;background:${b.c}"></div></div><span class="prog-val" style="color:${b.c}">${cnt} шт</span></div>`;
+  }).join('');
+}
+
+// ── RISKS ──
+function renderRisks(){
+  const fxR=records.filter(r=>r.costCur!=='RUB');
+  const wiEl=document.getElementById('wiList');
+  if(!fxR.length){wiEl.innerHTML='<div class="no-data">Нет сделок в иностранной валюте</div>';}
+  else{
+    const cp=fxR.reduce((s,r)=>(r.price-r.costRub)*r.qty+s,0);
+    wiEl.innerHTML=[-20,-10,-5,5,10,20].map(pct=>{
+      const np=fxR.reduce((s,r)=>s+(r.price-r.costOrig*rate*(1+pct/100))*r.qty,0);
+      const delta=np-cp;const c=pct<0?'var(--green)':'var(--red)';const dp=pct<0?'var(--red)':'var(--green)';
+      return`<div class="wi-row"><span class="wi-scenario">Курс ${pct>0?'+':''}${pct}% (≈${fR(rate*(1+pct/100))})</span><span class="wi-val" style="color:${c}">${fR(np)}</span><span class="wi-delta" style="color:${dp}">${delta>=0?'+':''}${fR(delta)}</span></div>`;
+    }).join('');
+  }
+  const advEl=document.getElementById('advList');
+  if(!records.length){advEl.innerHTML='<div class="no-data">Добавьте сделки для анализа</div>';return;}
+  const adv=[];
+  const margins=records.map(r=>r.price>0?(r.price-r.costRub)/r.price*100:0);
+  const avgMg=margins.reduce((a,b)=>a+b,0)/margins.length;
+  const lossPct=records.filter(r=>(r.price-r.costRub)<0).length/records.length*100;
+  const fxPct=records.filter(r=>r.costCur!=='RUB').length/records.length*100;
+  if(avgMg<15)adv.push({c:'var(--red)',t:'⚠️ Низкая маржа ('+avgMg.toFixed(1)+'%). Поднимите цены или найдите дешевле. Цель — 20–30%.'});
+  else if(avgMg>30)adv.push({c:'var(--green)',t:'✅ Отличная маржа ('+avgMg.toFixed(1)+'%). Масштабируйте объём закупок.'});
+  else adv.push({c:'var(--gold)',t:'👍 Маржа в норме ('+avgMg.toFixed(1)+'%). Тестируйте цену +5–10%.'});
+  if(lossPct>20)adv.push({c:'var(--red)',t:'⚠️ '+lossPct.toFixed(0)+'% сделок убыточны. Пересмотрите эти позиции.'});
+  if(fxPct>70)adv.push({c:'var(--gold)',t:'💱 '+fxPct.toFixed(0)+'% закупок в валюте. Высокий курсовой риск.'});
+  const top=[...records].sort((a,b)=>{const ma=a.price>0?(a.price-a.costRub)/a.price*100:0;const mb=b.price>0?(b.price-b.costRub)/b.price*100:0;return mb-ma;}).slice(0,3);
+  adv.push({c:'var(--teal)',t:'🏆 Лучшие по марже: '+top.map(r=>esc(r.name)).join(', ')});
+  advEl.innerHTML=adv.map(a=>`<div class="adv-item" style="border-color:${a.c}">${a.t}</div>`).join('');
+}
+
+// ── SNAPSHOT ──
+function saveSnapshot(){
+  if(!records.length){toast('Нет данных для сохранения');return;}
+  const tC=records.reduce((s,r)=>s+r.costRub*r.qty,0);
+  const tR=records.reduce((s,r)=>s+r.price*r.qty,0);
+  const tP=records.reduce((s,r)=>s+(r.price-r.costRub)*r.qty,0);
+  const mg=tR>0?tP/tR*100:0;
+  const roi=tC>0?tP/tC*100:0;
+  const now=new Date();
+  const dt=now.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  snapshots.unshift({id:Date.now(),ts:Date.now(),dt,deals:records.length,profit:tP,margin:mg,roi,cost:tC,rev:tR});
+  if(snapshots.length>100) snapshots=snapshots.slice(0,100);
+  localStorage.setItem(SNAP_KEY,JSON.stringify(snapshots));
+  save();
+  toast('✓ Снимок сохранён — '+dt);
+  if(currentPage===4) renderSettings();
+}
+
+function deleteSnap(id){
+  snapshots=snapshots.filter(s=>s.id!==id);
+  localStorage.setItem(SNAP_KEY,JSON.stringify(snapshots));
+  renderSettings();
+  toast('Снимок удалён');
+}
+
+function clearSnaps(){
+  if(!snapshots.length)return;
+  if(!confirm('Удалить всю историю снимков?'))return;
+  snapshots=[];
+  localStorage.setItem(SNAP_KEY,JSON.stringify(snapshots));
+  renderSettings();
+  toast('История очищена');
+}
+
+// ── SETTINGS ──
+function renderSettings(){
+  const n=records.length;
+  const tP=records.reduce((s,r)=>(r.price-r.costRub)*r.qty+s,0);
+  const ft=n?Math.min(...records.map(r=>r.ts||Date.now())):Date.now();
+  const days=n?Math.max(1,Math.ceil((Date.now()-ft)/864e5)+1):0;
+  set('stDeals',n+'');
+  set('stProfit',fR(tP));
+  set('stDays',days+'');
+  set('stSaved',localStorage.getItem(SAVED_KEY)||'—');
+
+  const el=document.getElementById('snapList');
+  if(!el)return;
+  if(!snapshots.length){
+    el.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted2);font-size:12px;">Нет снимков.<br>Нажмите «Сохранить результаты» на главной.</div>';
+    return;
+  }
+  el.innerHTML=snapshots.map(s=>{
+    const prev=snapshots[snapshots.indexOf(s)+1];
+    const delta=prev?s.profit-prev.profit:null;
+    const dStr=delta!==null?` <span style="color:${delta>=0?'var(--green)':'var(--red)'};font-size:10px;">${delta>=0?'↑':'↓'}${fR(Math.abs(delta))}</span>`:'';
+    return`<div class="snap-card">
+      <div class="sc-time">${s.dt.replace(' ','<br>')}</div>
+      <div class="sc-body">
+        <div class="sc-profit" style="color:${s.profit>=0?'var(--green)':'var(--red)'}">${fR(s.profit)}${dStr}</div>
+        <div class="sc-meta">${s.deals} сд. · Маржа ${s.margin.toFixed(1)}% · ROI ${s.roi.toFixed(1)}%</div>
+      </div>
+      <button class="sc-del" onclick="deleteSnap(${s.id})">×</button>
+    </div>`;
+  }).join('');
+}
+
+// ── SAVE / EXPORT / IMPORT ──
+function exportJSON(){
+  if(!records.length){toast('Нет данных для экспорта');return;}
+  const data={version:1,exported:new Date().toISOString(),records};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='тур_трейд_резерв_'+today().replace(/\./g,'-')+'.json';
+  a.click(); toast('✓ Резервная копия скачана');
+}
+
+function importJSON(e){
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.records||!Array.isArray(data.records))throw new Error();
+      if(!confirm('Импортировать '+data.records.length+' записей? Текущие данные будут заменены.'))return;
+      records=data.records; save(); render();
+      toast('✓ Импортировано: '+records.length+' позиций');
+    }catch{toast('Ошибка: неверный формат файла');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+function exportCSV(){
+  if(!records.length){toast('Нет данных');return;}
+  const h=['№','Дата','Товар','Себест.факт','Валюта','Себест.руб','Цена.руб','Шт','Прибыль/шт','Прибыль.итого','ROI%','Наценка%','Маржа%'];
+  const rows=records.map((r,i)=>{
+    const pu=r.price-r.costRub,pt=pu*r.qty;
+    const roi=r.costRub>0?(pt/(r.costRub*r.qty)*100).toFixed(1):'0';
+    const mu=r.costRub>0?(pu/r.costRub*100).toFixed(1):'0';
+    const mg=r.price>0?(pu/r.price*100).toFixed(1):'0';
+    return[records.length-i,r.date,r.name,r.costOrig,r.costCur,r.costRub.toFixed(2),r.price,r.qty,pu.toFixed(2),pt.toFixed(2),roi,mu,mg].join(';');
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+[h.join(';'),...rows].join('\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='тур_трейд_'+today().replace(/\./g,'-')+'.csv';
+  a.click(); toast('✓ CSV скачан');
+}
+
+function clearAll(){
+  if(!records.length)return;
+  if(!confirm('Удалить ВСЕ '+records.length+' записей? Это нельзя отменить.\n\nСначала сделайте резервную копию (вкладка Данные → Скачать).'))return;
+  records=[]; save(); render(); toast('Все данные удалены');
+}
+
+// ── UTILS ──
+function today(){return new Date().toLocaleDateString('ru-RU');}
+function fR(n){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n);}
+function fN(n){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n);}
+function sm(n){const a=Math.abs(n),s=n<0?'-':'';return a>=1e6?s+(a/1e6).toFixed(1)+'М':a>=1e3?s+(a/1e3).toFixed(0)+'К':s+Math.round(a);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function set(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+let tt;
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2500);}
+
+load();
+</script>
+</body>
+</html>
